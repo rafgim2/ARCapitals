@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>AR Capitals: juego de países y capitales de Europa</title>
+<link rel="canonical" href="https://rafgim2.github.io/ARCapitals/school.html">
+<meta name="description" content="Practica geografía con un juego de preguntas sobre las capitales de los países de Europa, directamente en el navegador.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <style>
+:root{color-scheme:dark;--bg:#0b1425;--paper:#121f34;--text:#f4f8ff;--muted:#a9bad0;--stroke:#ffffff17}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{margin:0!important;min-height:100dvh;color:var(--text);background:radial-gradient(ellipse at 10% 12%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 42%),radial-gradient(ellipse at 90% 80%,#20304a 0%,transparent 42%),#0b1425;overflow:auto!important}
+button,input,select{font:inherit;touch-action:manipulation}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#overlay{position:relative!important;z-index:10;min-height:100dvh!important;height:auto!important;display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;grid-template-rows:auto 1fr auto;gap:clamp(16px,3vw,34px);align-items:stretch!important;justify-content:center!important;max-width:1180px;width:100%!important;padding:clamp(14px,3.8vw,42px)!important;margin:0 auto;background:transparent!important;overflow:visible!important;color:var(--text)!important;text-align:left!important}
+#overlay .quiz-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#overlay .quiz-back,#overlay .quiz-credit{display:inline-flex!important;margin:0!important;font-size:13px!important;font-weight:650;color:var(--muted)!important;align-items:center;gap:6px;min-height:38px;text-decoration:none}
+#overlay .quiz-back:hover,#overlay .quiz-credit:hover{color:var(--text)!important}
+#overlay .quiz-brand{letter-spacing:.13em;font-weight:800;font-size:12px;text-transform:uppercase;color:var(--accent)}
+.quiz-hero,.quiz-config{min-width:0;border:1px solid var(--stroke);border-radius:24px;overflow:hidden;background:linear-gradient(148deg,#192940c9,#0d182a);box-shadow:0 24px 70px #0006}
+.quiz-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:430px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 21%,#18253b),#101b2c)}
+.quiz-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#07111d33 45%,#07111deb 76%,#07111d 100%);z-index:1;pointer-events:none}
+#overlay .quiz-hero img{position:absolute;inset:0;width:100%!important;height:68%!important;max-width:none!important;margin:0!important;border-radius:0!important;object-fit:cover;object-position:center}
+.quiz-hero-copy{position:relative;z-index:2;padding:clamp(22px,4vw,36px);text-shadow:0 2px 12px #0008}
+.quiz-kicker{display:flex;align-items:center;gap:8px;letter-spacing:.15em;font-size:11px;font-weight:850;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.quiz-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+.quiz-hero h1{font-size:clamp(32px,5.1vw,56px);line-height:1.04;letter-spacing:-.04em;margin:0 0 12px;font-weight:850;color:white}
+.quiz-hero p{margin:0;color:#e2ecfa;line-height:1.6;font-size:clamp(14px,1.8vw,17px)}
+.quiz-hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.quiz-hero-badges span{font-size:12px;font-weight:750;padding:7px 10px;border:1px solid #ffffff26;background:#0a152dbb;border-radius:99px;color:#edffff}
+.quiz-config{padding:clamp(18px,3.2vw,32px);display:flex;flex-direction:column;gap:14px}
+.quiz-config h2{color:#fff;font-size:clamp(22px,3vw,29px);letter-spacing:-.03em;line-height:1.1;margin:0}
+.quiz-config .desc{color:var(--muted);font-size:13px;line-height:1.4;margin:0}
+.quiz-row{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--stroke);border-radius:14px;background:#ffffff06}
+.quiz-row label{color:#eaf2ff;font-weight:760;font-size:13px;display:block}
+.quiz-row .minor{font-size:11px;color:var(--muted);font-weight:500;display:block;margin-top:3px}
+#overlay #numAnswers,#overlay #playerName{border:1px solid #ffffff2a;border-radius:10px;background:#091322;color:#fff;min-height:44px;padding:8px 12px;font-size:16px;outline:none}
+#overlay #numAnswers{min-width:78px;text-align:center}
+#overlay #playerName{width:100%;margin:0;box-sizing:border-box}
+.quiz-alias-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.quiz-ranking{border:1px solid var(--stroke);border-radius:14px;padding:12px;background:#091523aa}
+.quiz-rank-title{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:#f5f8ff;font-weight:800}
+.quiz-rank-title a{color:var(--accent)!important;font-size:11px!important;text-decoration:none;margin:0!important}
+#overlay #leaderboardPreview{width:100%!important;max-width:none!important;height:auto;min-height:56px;max-height:144px!important;background:none!important;color:var(--text)!important;border:0!important;padding:5px 0 0!important;margin:0!important;font-size:12px!important;overflow:auto}
+#leaderboardPreview table,#leaderboard table{width:100%;border:0!important;border-collapse:collapse}
+#leaderboardPreview td,#leaderboardPreview th,#leaderboard td,#leaderboard th{border:0!important;border-bottom:1px solid #ffffff12!important;padding:7px 5px!important;text-align:left!important}
+#leaderboardPreview th,#leaderboard th{color:var(--muted);font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+#leaderboardPreview td:last-child,#leaderboardPreview th:last-child,#leaderboard td:last-child,#leaderboard th:last-child{text-align:right!important;color:var(--accent)}
+#leaderboardPreview p{color:var(--muted);margin:8px 0;font-size:12px}
+.quiz-mode-info{color:var(--muted);font-size:12px;line-height:1.4;margin:0}
+.quiz-mode-list{display:grid;gap:8px}
+.quiz-mode{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:15px;background:#172a41;border:1px solid #ffffff25;color:#eff8ff;text-align:left;min-height:57px;transition:transform .15s,filter .15s,background .15s}
+.quiz-mode b{display:block;font-size:15px;line-height:1.2}.quiz-mode small{display:block;font-size:11px;color:#bacbdf;margin-top:4px;line-height:1.35}.quiz-mode .mode-icon{font-size:21px;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#ffffff14}.quiz-mode .mode-arrow{margin-left:auto;font-size:22px;opacity:.8}
+.quiz-mode.primary-mode{color:#08121f;background:linear-gradient(120deg,var(--accent),var(--accent2));font-weight:800;border-color:#fff5;box-shadow:0 9px 28px color-mix(in srgb,var(--accent) 24%,transparent)}
+.quiz-mode.primary-mode small{color:#102235d4}.quiz-mode:hover{transform:translateY(-2px);filter:brightness(1.13)}.quiz-mode:disabled{opacity:.55;cursor:progress;transform:none}
+.quiz-mode[hidden]{display:none!important}.quiz-warning{color:#ffe0a6;font-size:12px;margin:0;line-height:1.4;min-height:0}
+.quiz-footer{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:11px}
+.quiz-music-toggle{color:var(--muted);background:#ffffff08;border:1px solid #ffffff18;border-radius:99px;padding:8px 11px;font-size:12px;white-space:nowrap}
+.quiz-music-toggle[aria-pressed=true]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,#ffffff15)}
+#gameContainer{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:100dvh!important;height:auto!important;width:100%!important;color:#eff6ff!important;background:transparent!important;overflow:visible!important;gap:14px!important;padding:72px clamp(12px,4vw,40px) 25px!important;margin:0!important;text-align:center!important}
+#gameContainer>div,#gameContainer>button{margin:0!important}
+.quiz-game-top{position:absolute;top:15px;left:clamp(14px,3vw,36px);right:clamp(14px,3vw,36px);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.quiz-exit{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border-radius:11px;background:#081324dc;border:1px solid #ffffff30;color:#eef8ff;font-weight:700;font-size:13px;box-shadow:0 4px 14px #0004}
+#gameContainer #question{width:min(100%,760px);padding:clamp(16px,3vw,30px)!important;font-size:clamp(22px,4.2vw,42px)!important;line-height:1.22!important;font-weight:850;color:#fff;background:linear-gradient(145deg,#172e4b,#101f35);border:1px solid color-mix(in srgb,var(--accent) 40%,#ffffff16);border-radius:22px;box-shadow:0 12px 32px #0005;text-wrap:balance}
+#gameContainer #question:empty{display:none}
+#gameContainer #questionImage:not(:empty){border-radius:16px;background:#f9fbff;padding:8px;box-shadow:0 10px 24px #0005}
+#gameContainer #questionImage img{display:block!important;max-height:150px;max-width:min(40vw,200px)!important;width:auto!important;margin:0!important;object-fit:contain}
+#gameContainer #answers{display:grid!important;width:min(100%,800px);grid-template-columns:repeat(auto-fit,minmax(min(126px,44%),1fr));gap:10px!important;justify-content:center!important}
+#gameContainer #answers[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gameContainer #answers[data-count="6"],#gameContainer #answers[data-count="9"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gameContainer #answers[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+#gameContainer #answers[data-count="10"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:600px){#gameContainer #answers[data-count="8"],#gameContainer #answers[data-count="10"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#gameContainer #answers:empty{display:none!important}
+#gameContainer #answers button,#gameContainer>button{min-height:clamp(58px,10vh,90px);color:#eaf7ff;background:linear-gradient(160deg,#253e5b,#122339);border:1px solid color-mix(in srgb,var(--accent) 42%,#ffffff30);box-shadow:inset 0 1px 0 #ffffff31,0 5px 0 #060e1b,0 9px 22px #0005;border-radius:15px!important;font-size:clamp(17px,3vw,27px)!important;font-weight:850;padding:10px!important;overflow-wrap:anywhere;transition:transform .12s,filter .12s;cursor:pointer}
+#gameContainer #answers button:hover{filter:brightness(1.15);transform:translateY(-2px)}
+#gameContainer #answers button:active{transform:translateY(3px);box-shadow:none}
+#gameContainer #answers button[style*="lightgreen"]{background:linear-gradient(150deg,#1d8052,#0e503b)!important;border-color:#6bf5aa;color:white;box-shadow:0 0 22px #33e28c99!important}
+#gameContainer #answers button[style*="red"]{background:linear-gradient(150deg,#b73f4e,#6e1d35)!important;border-color:#ff7f8e;color:white;box-shadow:0 0 22px #ff536d99!important}
+#gameContainer #countdown,#gameContainer #score{font-size:clamp(16px,3vw,22px)!important;color:var(--muted);font-weight:760;font-variant-numeric:tabular-nums;padding:7px 12px;background:#101d31aa;border:1px solid #ffffff17;border-radius:12px}
+#gameContainer #countdown{order:-2;color:var(--accent);min-width:min(100%,180px)}
+#gameContainer #score{order:10}
+#gameContainer #leaderboard{order:11;background:#0a1424e8!important;color:white!important;width:min(100%,650px)!important;max-width:none!important;max-height:240px!important;border-radius:16px!important;border:1px solid #ffffff20!important;padding:14px!important;font-size:13px!important;overflow:auto}
+#gameContainer #leaderboard:empty{display:none}
+#gameContainer>button{order:12;min-height:48px!important;padding:12px 30px!important;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#081322;font-size:16px!important}
+.quiz-ar-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:2}
+.quiz-camera-view{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#081322}
+body.quiz-camera{overflow:hidden!important;background:#000}.quiz-camera-bar{position:fixed;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:4;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));pointer-events:none}.quiz-camera-bar button{pointer-events:auto}.quiz-camera-hint{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4;font-size:12px;max-width:85vw;text-align:center;color:#fff;background:#081324d9;border:1px solid #fff3;padding:8px 13px;border-radius:99px;pointer-events:none;white-space:normal}
+@media(max-width:730px){#overlay{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto 1fr auto;gap:12px;padding:12px 14px 20px!important}.quiz-hero{min-height:220px;height:clamp(220px,32vh,270px)}#overlay .quiz-hero img{height:100%!important}.quiz-config{gap:12px;padding:18px}.quiz-hero-copy{padding:20px}.quiz-hero h1{font-size:34px}.quiz-hero p{font-size:13px}.quiz-hero-badges{margin-top:10px}.quiz-footer{flex-wrap:wrap}.quiz-config h2{font-size:23px}.quiz-hero::before{background:linear-gradient(180deg,transparent,#07111d1f 20%,#07111de5 70%,#07111d 100%)}}
+@media(max-height:520px) and (orientation:landscape){#overlay{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:10px 14px!important;align-content:start}.quiz-hero{min-height:350px}.quiz-config{padding:15px;gap:8px}.quiz-hero-copy{padding:20px}.quiz-hero h1{font-size:30px}.quiz-config h2{font-size:21px}.quiz-row{padding:7px 10px}.quiz-mode{min-height:48px;padding:8px}.quiz-mode small{margin-top:2px}.quiz-card-desc{display:none}.quiz-game-top{top:7px}#gameContainer{padding:48px 16px 14px!important;gap:8px!important;justify-content:flex-start!important}#gameContainer #question{padding:12px!important;font-size:25px!important}#gameContainer #questionImage img{max-height:80px}#gameContainer #answers button{min-height:44px!important;font-size:18px!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+  <meta name="robots" content="noindex, nofollow"></head>
+  <body>
+    <!-- Audios -->
+    <audio id="successSound" src="https://raw.githubusercontent.com/rafgim2/ARCapitals/main/acierto.wav" preload="auto"></audio>
+    <audio id="errorSound" src="https://raw.githubusercontent.com/rafgim2/ARCapitals/main/error.wav" preload="auto"></audio>
+    <audio id="timerSound" src="https://raw.githubusercontent.com/rafgim2/ARCapitals/main/timer7.mp3" preload="auto"></audio>
+    <!-- Nota: actualmente, beepSound usa el mismo archivo que errorSound -->
+    <audio id="beepSound" src="https://raw.githubusercontent.com/rafgim2/ARCapitals/main/error.wav" preload="auto"></audio>
+
+    <script type="module">
+      /***** 1) Firebase y Firestore *****/
+      
+      
+      
+
+      
+// Classroom edition: only device-local scores. No analytics, account, Firebase, or arbitrary aliases.
+const schoolScores=(()=>{
+  const cache=Object.create(null),prefix='arschool:school:board:';
+  const allowed=/^(leaderboard_|Calcleaderboard_|Musicleaderboard_|Capleaderboard_)([4-9]|10)$/;
+  const validId=id=>/^[1-4]$/.test(String(id));
+  function board(key){if(!allowed.test(key))throw new Error('Invalid local board');let saved=cache[key]||{};try{const raw=localStorage.getItem(prefix+key);if(raw)saved=JSON.parse(raw)}catch{}let clean={};for(const id of ['1','2','3','4'])if(typeof saved?.[id]==='number'&&Number.isFinite(saved[id]))clean[id]=saved[id];return clean}
+  function put(key,id,score){if(!allowed.test(key)||!validId(id)||!Number.isFinite(score))return;const x=board(key);x[id]=score;cache[key]=x;try{localStorage.setItem(prefix+key,JSON.stringify(x))}catch{}}
+  function alias(id){return 'Jugador '+id}
+  function fromAlias(s){const m=/^Jugador ([1-4])$/.exec(String(s));return m?.[1]||null}
+  return {board,put,alias,fromAlias};
+})();
+const db=null;
+function collection(_db,name){return name}
+function query(c,...filters){return {c,filters}}
+function orderBy(key,dir){return {kind:'order',key,dir}}
+function where(key,op,value){return {kind:'where',key,op,value}}
+function limit(value){return {kind:'limit',value}}
+function doc(_db,c,id){return {c,id}}
+function serverTimestamp(){return 0}
+async function getDocs(input){const c=typeof input==='string'?input:input.c,filters=input.filters||[];let records=Object.entries(schoolScores.board(c)).map(([id,score])=>({id,data:()=>({name:schoolScores.alias(id),score})}));for(const f of filters){if(f.kind==='where')records=records.filter(r=>r.data()[f.key]===f.value);if(f.kind==='order')records.sort((a,b)=>(a.data()[f.key]-b.data()[f.key])*(f.dir==='desc'?-1:1));if(f.kind==='limit')records=records.slice(0,f.value)}return {empty:records.length===0,docs:records,forEach(fn){records.forEach(fn)}}}
+async function addDoc(c,data){const id=schoolScores.fromAlias(data.name);if(id)schoolScores.put(c,id,data.score);return {id}}
+async function updateDoc(d,data){schoolScores.put(d.c,d.id,data.score)}
+
+
+      /***** 2) Función para actualizar el leaderboard preview en el overlay *****/
+      async function updateLeaderboardPreview(numAnswers) {
+        const collectionName = `Capleaderboard_${numAnswers}`;
+        try {
+          let top3Query = query(
+            collection(db, collectionName),
+            orderBy("score", "desc"),
+            limit(3)
+          );
+          const querySnapshot = await getDocs(top3Query);
+          const results = [];
+          querySnapshot.forEach((docSnap) => {
+            results.push(docSnap.data());
+          });
+
+          const container = document.getElementById('leaderboardPreview');
+          if(!container)return; container.innerHTML = "";
+          if (results.length > 0) {
+            let html = "<table>";
+            html += "<tr><th>Pos</th><th>Jugador</th><th>Puntos</th></tr>";
+            for (let i = 0; i < results.length; i++) {
+              html += `<tr>
+                <td>${i+1}</td>
+                <td>${String(results[i].name??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}</td>
+                <td>${results[i].score}</td>
+              </tr>`;
+            }
+            html += "</table>";
+            container.innerHTML = html;
+          } else {
+            container.innerHTML = "<p>No hay puntuaciones aún.</p>";
+          }
+        } catch (err) {
+          console.error("Error cargando top 3:", err);
+          (document.getElementById('leaderboardPreview') || document.createElement('div')).innerHTML =
+            "<p>Error cargando clasificación.</p>";
+        }
+      }
+
+      /***** 3) Código AR (Capitals) *****/
+      import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.138.0/build/three.module.js';
+// Device-adaptive launch and camera-based spatial game view. All quiz logic and scoring stay in the individual game.
+const QuizUI=(()=>{
+ const shot=()=>navigator.userAgent||'';
+ const quest=()=>/OculusBrowser|Meta Quest|Quest [123]|Oculus Quest/i.test(shot());
+ const mobile=()=>/Android|iPhone|iPad|iPod|Mobi/i.test(shot())||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const cameraAvailable=()=>mobile()&&window.isSecureContext&&typeof navigator.mediaDevices?.getUserMedia==='function'&&('DeviceOrientationEvent' in window);
+ let mode='menu',stream=null,video=null,orientListener=null,baseline=null,angles=null,chosen=null,menuMusic=null,musicEnabled=true,session=null,config=null,busy=false;
+ const read=(key,d)=>{try{return JSON.parse(localStorage.getItem('arschool:school:'+key))??d}catch{return d}};
+ const save=(key,v)=>{try{localStorage.setItem('arschool:school:'+key,JSON.stringify(v))}catch{}};
+ const node=(s)=>document.querySelector(s);
+ function panelGradient(ctx,canvas){const g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,config?.panel1||'#28476b');g.addColorStop(1,config?.panel2||'#102136');return g}
+ function panelStroke(ctx){ctx.save();ctx.strokeStyle=config?.accent||'#69d9ff';ctx.globalAlpha=.72;ctx.lineWidth=Math.max(2,ctx.canvas.width*.012);ctx.stroke();ctx.restore()}
+ function initMusic(){
+  musicEnabled=read('music',true);
+  menuMusic=document.createElement('audio');menuMusic.src='https://rafgim2.github.io/ARSchoolQuiz/menu-theme.mp3';menuMusic.loop=true;menuMusic.preload='none';menuMusic.volume=.24;
+  document.body.append(menuMusic);
+  let unlock=()=>resumeMenuMusic();window.addEventListener('pointerdown',unlock,{once:true});window.addEventListener('keydown',unlock,{once:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)menuMusic?.pause();else resumeMenuMusic()});
+  const btn=node('#menuMusicToggle');if(btn){const sync=()=>{btn.textContent=musicEnabled?'♪ Música: Sí':'♪ Música: No';btn.setAttribute('aria-pressed',String(musicEnabled))};sync();btn.onclick=()=>{musicEnabled=!musicEnabled;save('music',musicEnabled);sync();musicEnabled?resumeMenuMusic():menuMusic.pause()}}
+ }
+ function resumeMenuMusic(){if(menuMusic&&mode==='menu'&&!busy&&musicEnabled&&!document.hidden)menuMusic.play().catch(()=>{})}
+ function stopMusic(){menuMusic?.pause()}
+ const unlockedVolume=new Map();let gameAudioStarted=false;
+ function unlockGameAudio(){
+   // Desbloqueo silencioso en el gesto de entrada. Los efectos de juego se clonan,
+   // así que los medios originales jamás deben permanecer reproduciéndose.
+   gameAudioStarted=false;
+   for(const id of ['successSound','errorSound','timerSound']){
+     const a=document.getElementById(id);if(!a)continue;
+     const original=unlockedVolume.has(a)?unlockedVolume.get(a):a.volume;
+     unlockedVolume.set(a,original);a.volume=0;
+     a.play().then(()=>{
+       if(id!=='timerSound'||!gameAudioStarted){a.pause();a.currentTime=0}
+       if(unlockedVolume.has(a)){a.volume=unlockedVolume.get(a);unlockedVolume.delete(a)}
+     }).catch(()=>{if(unlockedVolume.has(a)){a.volume=unlockedVolume.get(a);unlockedVolume.delete(a)}});
+   }
+ }
+ function beginGameAudio(){
+   // La música de la partida empieza únicamente aquí, con el archivo y volumen
+   // originales, después de que el juego realmente ha empezado.
+   gameAudioStarted=true;
+   for(const id of ['successSound','errorSound','timerSound']){
+     const a=document.getElementById(id);if(!a)continue;
+     if(unlockedVolume.has(a)){a.volume=unlockedVolume.get(a);unlockedVolume.delete(a)}
+     a.pause();a.currentTime=0;
+   }
+ }
+ function chooseConfig(){
+   const selected=Math.max(4,Math.min(10,parseInt(node('#numAnswers')?.value)||4));
+   const slot=/^[1-4]$/.test(node('#playerName')?.value||'')?Number(node('#playerName').value):1;const alias='Jugador '+slot;
+   save(config.slug+':answers',selected);save('slot',slot);return {selected,alias};
+ }
+ function warning(s){const el=node('.quiz-warning');if(el)el.textContent=s}
+ function setBusy(v){busy=v;document.querySelectorAll('.quiz-mode').forEach(b=>b.disabled=v)}
+ function makeMode(id,icon,title,sub,primary,fn){const b=document.createElement('button');b.type='button';b.id=id;b.className='quiz-mode'+(primary?' primary-mode':'');const i=document.createElement('span');i.className='mode-icon';i.textContent=icon;const t=document.createElement('span');const strong=document.createElement('b');strong.textContent=title;const tiny=document.createElement('small');tiny.textContent=sub;t.append(strong,tiny);const arrow=document.createElement('span');arrow.className='mode-arrow';arrow.textContent='›';b.append(i,t,arrow);b.onclick=fn;node('.quiz-mode-list').append(b);return b}
+ async function mount(c,handlers){
+  config=c;chosen=handlers;document.documentElement.style.setProperty('--accent',c.accent);document.documentElement.style.setProperty('--accent2',c.accent2);
+  const el=document.createElement('main');el.id='overlay';
+  el.innerHTML=`<header class="quiz-top"><a class="quiz-back" href="https://rafgim2.github.io/ARSchoolQuiz/school.html">‹ Todos los juegos</a><span class="quiz-brand">AR School Quiz · Aula 6B</span><button class="quiz-music-toggle" id="menuMusicToggle" type="button" aria-pressed="true">♪ Música: Sí</button></header>
+   <section class="quiz-hero"><img alt="" src="${c.cover}"><div class="quiz-hero-copy"><div class="quiz-kicker">${c.kicker}</div><h1>${c.title}</h1><p>${c.description}</p><div class="quiz-hero-badges"><span>⏱ 60 segundos</span><span>4–10 respuestas</span></div></div></section>
+   <section class="quiz-config"><div><div class="quiz-kicker">Tu misión</div><h2>¿Listo para el reto?</h2><p class="desc">Responde con precisión y rapidez. Configura tu partida y elige cómo jugar.</p></div>
+   <div class="quiz-row"><label for="numAnswers">Número de respuestas<span class="minor">Más opciones = mayor dificultad</span></label><select id="numAnswers">${Array.from({length:7},(_,i)=>`<option value="${i+4}">${i+4}</option>`).join('')}</select></div>
+   <div class="quiz-row quiz-alias-row"><label for="playerName">Jugador<span class="minor">Sin nombre personal</span></label><select id="playerName" aria-describedby="aliasHelp"><option value="1">Jugador 1</option><option value="2">Jugador 2</option><option value="3">Jugador 3</option><option value="4">Jugador 4</option></select></div>
+   <p class="desc" id="aliasHelp">Las puntuaciones se guardan solo en este dispositivo. No se piden nombres ni se envían datos.</p>
+   <p class="quiz-mode-info" id="deviceMessage">Comprobando modos disponibles…</p><div class="quiz-mode-list" aria-label="Modo de juego"></div><p class="quiz-warning" role="status"></p>
+   <section class="quiz-ranking"><div class="quiz-rank-title"><span>🏆 Tres mejores marcas locales</span><a href="https://rafgim2.github.io/ARSchoolQuizLeaderboards/school.html" target="_blank" rel="noopener">Ver clasificación</a></div><div id="leaderboardPreview" role="status">Cargando clasificación…</div></section></section>
+   <footer class="quiz-footer"><span>Aprende jugando · Tecnología educativa</span><a class="quiz-credit" href="https://www.rafaelgimeno.com/">© Rafael Gimeno</a></footer>`;
+  document.body.append(el);
+  node('#playerName').value=String(Math.max(1,Math.min(4,Number(read('slot',1))||1)));
+  node('#numAnswers').value=String(read(c.slug+':answers',4));if(!node('#numAnswers').value)node('#numAnswers').value='4';
+  const refresh=()=>{if(!node('#leaderboardPreview'))return;handlers.preview(Number(node('#numAnswers').value))};node('#numAnswers').addEventListener('change',refresh);refresh();
+  initMusic();
+  let xr=false;try{xr=!!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch{}
+  const cam=cameraAvailable()&&!quest();const isQuest=quest();
+  node('#deviceMessage').textContent=isQuest?(xr?'Gafas Meta Quest detectadas. Entra en realidad mixta.':'Este visor no ha habilitado WebXR. Puedes jugar en pantalla.'):(xr?'Realidad aumentada disponible en este dispositivo.':cam?'Tu cámara y los sensores permiten una vista espacial.':'Modo de pantalla disponible para este dispositivo.');
+  let xrBtn;
+  if(xr)xrBtn=makeMode('startXR','◈',isQuest?'Entrar en realidad mixta':'Jugar en realidad aumentada',isQuest?'Usa manos o mandos de Quest.':'Juega con elementos flotantes en tu entorno.',true,()=>startXR(cam));
+  if(cam&&!xr)makeMode('startCamera','▣','Jugar con cámara','Mueve el dispositivo y toca las respuestas.',true,()=>startCamera());
+  // El modo normal es válido también en pantallas móviles y visor.
+  makeMode('startNormal','▶',isQuest?'Jugar en pantalla':'Jugar en pantalla','Sin cámara. Controles táctiles o ratón.',!xr&&!cam,()=>startNormal());
+  // WebXR requiere activación transitoria del usuario. Si ya existe, entra inmediatamente.
+  if(isQuest&&xrBtn&&navigator.userActivation?.isActive)xrBtn.click();
+ }
+ function startNormal(){if(busy)return;setBusy(true);stopMusic();const settings=chooseConfig();mode='normal';node('#overlay')?.remove();chosen.normal(settings);decorateGame();}
+ async function startXR(cam){
+   if(busy)return;setBusy(true);stopMusic();warning('');const settings=chooseConfig();
+   try{
+    // La primera operación asíncrona solicita la sesión dentro del gesto del usuario.
+    const sessionPromise=navigator.xr.requestSession('immersive-ar',{optionalFeatures:['hand-tracking','hit-test','local-floor']});unlockGameAudio();session=await sessionPromise;
+    mode='xr';const s=session;await chosen.spatial(settings,s);s.addEventListener('end',()=>{if(mode==='xr'){mode='ended';location.reload()}},{once:true});
+   }catch(error){console.warn('WebXR no iniciado',error?.name||error);if(session){try{await session.end()}catch{}session=null}mode='menu';warning('No se pudo abrir la realidad aumentada. Puedes volver a intentarlo o jugar en pantalla.');setBusy(false);if(cam&&!node('#startCamera'))makeMode('startCamera','▣','Jugar con cámara','Alternativa con cámara y movimiento.',false,()=>startCamera());resumeMenuMusic()}
+ }
+ async function startCamera(){
+   if(busy)return;setBusy(true);stopMusic();warning('');const settings=chooseConfig();let permissionPromise=Promise.resolve('granted');
+   try{
+    if(typeof window.DeviceOrientationEvent?.requestPermission==='function')permissionPromise=window.DeviceOrientationEvent.requestPermission();
+    unlockGameAudio();const permission=await permissionPromise;if(permission!=='granted')throw new Error('Permiso de movimiento denegado');
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    // No cámara/grabación remota. Solo un video local como fondo de la escena.
+    video=document.createElement('video');video.className='quiz-camera-view';video.playsInline=true;video.muted=true;video.autoplay=true;video.srcObject=stream;
+    video.setAttribute('playsinline','');document.body.prepend(video);await video.play();
+    mode='camera';document.body.classList.add('quiz-camera');await chosen.spatial(settings,null);attachCameraControls();
+   }catch(error){console.warn('Cámara no iniciada',error?.name||error);cleanupCamera();mode='menu';warning('No se pudo activar la cámara o el movimiento. Revisa los permisos o juega en pantalla.');setBusy(false);resumeMenuMusic()}
+ }
+ function cleanupCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(video){video.srcObject=null;video.remove();video=null}if(orientListener)window.removeEventListener('deviceorientation',orientListener);orientListener=null;document.body.classList.remove('quiz-camera')}
+ window.addEventListener('pagehide',()=>{stopMusic();cleanupCamera()});
+ function attachCameraControls(){
+  const controls=document.createElement('div');controls.className='quiz-camera-bar';
+  const exit=document.createElement('button');exit.className='quiz-exit';exit.textContent='‹ Menú';exit.onclick=()=>{cleanupCamera();location.reload()};
+  const center=document.createElement('button');center.className='quiz-exit';center.textContent='⌖ Recentrar';center.onclick=()=>{baseline=angles?{...angles}:null};
+  controls.append(exit,center);const hint=document.createElement('div');hint.className='quiz-camera-hint';hint.textContent='Mueve la cámara para mirar · toca las respuestas';document.body.append(controls,hint);
+ }
+ // Convertir la orientación W3C al eje óptico. No depende del ángulo de giro de pantalla.
+ function attachMotion(T){
+  if(mode!=='camera'||orientListener)return;const q=new T.Quaternion(),optical=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),direction=new T.Vector3(),euler=new T.Euler();
+  orientListener=e=>{if(e.alpha==null||e.beta==null||e.gamma==null)return;const k=Math.PI/180;euler.set(e.beta*k,e.alpha*k,-e.gamma*k,'YXZ');q.setFromEuler(euler).multiply(optical);direction.set(0,0,-1).applyQuaternion(q);const next={yaw:Math.atan2(-direction.x,-direction.z),pitch:Math.asin(Math.max(-1,Math.min(1,direction.y)))};if(!baseline)baseline={...next};angles=next};
+  window.addEventListener('deviceorientation',orientListener,{passive:true});
+ }
+ function orient(camera){if(mode!=='camera'||!baseline||!angles)return;const yaw=Math.atan2(Math.sin(angles.yaw-baseline.yaw),Math.cos(angles.yaw-baseline.yaw));camera.rotation.set(angles.pitch-baseline.pitch,yaw,0,'YXZ')}
+ function rayFromXR(T,event,renderer){try{const p=event.frame.getPose(event.inputSource.targetRaySpace,renderer.xr.getReferenceSpace());if(!p)return null;const t=p.transform;return new T.Raycaster(new T.Vector3(t.position.x,t.position.y,t.position.z),new T.Vector3(0,0,-1).applyQuaternion(new T.Quaternion(t.orientation.x,t.orientation.y,t.orientation.z,t.orientation.w)))}catch{return null}}
+ function rayFromPointer(T,event,renderer,camera){const r=renderer.domElement.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((event.clientX-r.left)/r.width*2-1,-((event.clientY-r.top)/r.height)*2+1),camera);return ray}
+ function decorateGame(){const game=node('#gameContainer');if(!game)return;const header=document.createElement('header');header.className='quiz-game-top';header.innerHTML='<a class="quiz-exit" href="'+location.pathname+'">‹ Menú</a><span>'+config.title+' · AR School Quiz · Aula 6B</span>';game.prepend(header);const a=game.querySelector('#leaderboard');if(a)a.setAttribute('aria-live','polite')}
+ function paintCameraAnswer(T,mesh,value){
+   if(mode!=='camera')return false;
+   // Fixed-size text panels are essential on portrait phones: long city names must
+   // remain a stable, finger-sized target instead of a thin re-scaled label.
+   const canvas=document.createElement('canvas');canvas.width=640;canvas.height=420;const ctx=canvas.getContext('2d');
+   ctx.fillStyle=panelGradient(ctx,canvas);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(10,10,620,400,40);else ctx.rect(10,10,620,400);ctx.fill();panelStroke(ctx);
+   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+   const words=String(value).split(/\s+/);let lines=[String(value)],font=132;
+   const maxWidth=548;ctx.font='bold '+font+'px Arial';
+   if(ctx.measureText(lines[0]).width>maxWidth&&words.length>1){
+     let best=Infinity;
+     for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(' '),b=words.slice(i).join(' '),m=Math.max(ctx.measureText(a).width,ctx.measureText(b).width);if(m<best){best=m;lines=[a,b]}}
+   }
+   while(lines.some(line=>ctx.measureText(line).width>maxWidth)&&font>40){font-=4;ctx.font='bold '+font+'px Arial'}
+   lines.forEach((line,i)=>ctx.fillText(line,320,210+(i-(lines.length-1)/2)*font*1.04,maxWidth));
+   const texture=new T.CanvasTexture(canvas);texture.minFilter=T.LinearFilter;texture.magFilter=T.LinearFilter;
+   mesh.material.map?.dispose();mesh.material.map=texture;mesh.material.needsUpdate=true;
+   mesh.geometry.dispose();mesh.geometry=new T.PlaneGeometry(.24,.158);mesh.userData.panelWidth=.24;mesh.userData.answer=value;
+   return true;
+ }
+ function currentMode(){return mode}
+ // Colocar todas las respuestas en un campo visual cómodo de cámara móvil, preservando la distribución AR de Quest.
+ function layoutCamera(camera,answers,transforms,hud){
+   if(mode!=='camera')return;const ratio=Math.max(.35,camera.aspect||innerWidth/innerHeight);const wide=ratio>1.05,cols=wide?Math.min(5,answers.length):Math.min(3,answers.length);const rows=Math.ceil(answers.length/cols),width=Math.min(1.25,Math.max(.54,ratio*1.26)),step=width/Math.max(1,cols),stepY=rows===4?.145:.18;
+   const fit=(m,x,y,z,w,h)=>{if(!m)return;const p=m.geometry?.parameters||{},mw=p.width||1,mh=p.height||1;const s=Math.min(w/mw,h/mh);m.scale.set(s,s,s);m.position.set(x,y,z);m.rotation.set(0,0,0)};
+   answers.forEach((m,i)=>{const r=Math.floor(i/cols),number=Math.min(cols,answers.length-r*cols),x=(i%cols-(number-1)/2)*step,y=.04-r*stepY;fit(m,x,y,-1.18,step*.86,stepY*.78);m.userData.baseY=y;if(transforms?.[i]){transforms[i].position.copy(m.position);transforms[i].rotation.copy(m.rotation)}});
+   const isMusic=!!hud.image;fit(hud.question,0,isMusic?.54:.38,-1.16,width*.96,.17);fit(hud.image,0,.29,-1.15,.28,.24);fit(hud.timer,0,isMusic?.72:.62,-1.2,.37,.15);fit(hud.score,0,-.11-rows*stepY,-1.18,.58,.23);
+   fit(hud.rank,0,.1,-1.24,width*.96,1.05);fit(hud.restart,-width*.22,-.57,-1.24,width*.43,.14);fit(hud.exit,width*.22,-.57,-1.24,width*.43,.14);
+ }
+ return {mount,beginGameAudio,paintCameraAnswer,panelGradient,panelStroke,attachMotion,orient,rayFromXR,rayFromPointer,currentMode,layoutCamera};
+})();
+
+
+
+      // Variables globales del juego AR
+      let camera, scene, renderer;
+      let questionMesh = null;
+      let answers = [];
+      let correctAnswer = "";
+      let hasCollided = false;
+      let gameOver = false;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let questionText = "";
+      let selectedNumAnswers = 4;
+      const gameDuration = 60; // segundos
+      const collisionThreshold = 0.2;
+      const resolutionFactor = 4;
+
+      // Variables para HUD y countdown
+      let countdownMesh, scoreMesh;
+      let beepPlayed = false;
+      let gameReady = false;
+      let countdownStarted = false;
+      
+      // Variables para efectos y tiempos
+      let initialCameraPos = new THREE.Vector3();
+      let initialCameraDir = new THREE.Vector3();
+      let sparkTexture = null;
+      const sparksSystems = [];
+      let currentQuestionStartTime = 0;
+      let correctResponseTimes = [];
+      let leaderboardResults = [];
+      let playerPosition = null;
+      // NUEVO: añadimos exitButtonMesh además del restartButtonMesh
+      let leaderboardMesh = null, restartButtonMesh = null, exitButtonMesh = null;
+
+      let gameStartTime = 0;
+      let playerName = "";
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill(); QuizUI.panelStroke(ctx);
+      }
+
+      function createCanvasPlane(canvas, ctx, width, height) {
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        const geometry = new THREE.PlaneGeometry(width, height);
+        const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true });
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.userData = { canvas, ctx, texture };
+        return mesh;
+      }
+
+      function createButton(text, planeWidth = 0.3, planeHeight = 0.1) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256 * resolutionFactor;
+        canvas.height = 64 * resolutionFactor;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = QuizUI.panelGradient(ctx,canvas);
+        drawRoundedRect(ctx, 0, 0, canvas.width, canvas.height, 10 * resolutionFactor);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = 'Bold ' + (18 * resolutionFactor) + 'px Arial';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        const geometry = new THREE.PlaneGeometry(planeWidth, planeHeight);
+        const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true });
+        return new THREE.Mesh(geometry, material);
+      }
+
+      // Función para detectar toques en AR (para móviles)
+      
+
+
+      function playSound(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          const clone = el.cloneNode();
+          clone.play().catch(e => {});
+        }
+      }
+
+      async function init(xrSession) {
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 20);
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.xr.enabled = !!xrSession;
+        document.body.appendChild(renderer.domElement);
+
+        const light = new THREE.HemisphereLight(0xffffff, 0xbbbbff, 1);
+        light.position.set(0.5, 1, 0.25);
+        scene.add(light);
+
+        window.addEventListener('resize', onWindowResize);
+
+        return beginQuizSpatial(xrSession);
+      }
+
+  function chooseARMesh(mesh) {
+    if(!gameReady || hasCollided || !mesh || !mesh.visible) return;
+    if(gameOver){
+      if(mesh!==restartButtonMesh && mesh!==exitButtonMesh)return;
+      hasCollided=true;
+      document.getElementById('successSound').cloneNode().play().catch(()=>{});
+      createSparksEffect(mesh.position);
+      mesh.visible=false;
+      setTimeout(()=>{if(mesh===restartButtonMesh)restartGame();else location.reload();hasCollided=false;},1000);
+      return;
+    }
+    if(!answers.includes(mesh))return;
+    hasCollided=true;
+    if(mesh.userData.answer===correctAnswer){
+      correctResponseTimes.push(performance.now()-currentQuestionStartTime);
+      correctCount++;
+      document.getElementById('successSound').cloneNode().play().catch(()=>{});
+      createSparksEffect(mesh.position);
+      if(questionMesh)questionMesh.visible=false;
+      
+      answers.forEach(a=>a.visible=false);
+      setTimeout(()=>{
+        if(!gameOver){generateQuestion();if(questionMesh)questionMesh.visible=true;
+        
+        answers.forEach(a=>a.visible=true);}
+        hasCollided=false;
+      },1000);
+    }else{
+      wrongCount++;
+      document.getElementById('errorSound').cloneNode().play().catch(()=>{});
+      mesh.material.color.set(0xff5555);
+      setTimeout(()=>{mesh.material.color.set(0xffffff);hasCollided=false;},500);
+    }
+  }
+  function applyQuizRay(ray){
+    if(!ray||!gameReady||hasCollided)return;
+    const available=(gameOver?[restartButtonMesh,exitButtonMesh]:answers).filter(m=>m&&m.visible);
+    scene.updateMatrixWorld(true);
+    const hit=ray.intersectObjects(available,false)[0];
+    if(hit)chooseARMesh(hit.object);
+  }
+  async function beginQuizSpatial(xrSession){
+    const overlay=document.getElementById('overlay');
+    renderer.domElement.className='quiz-ar-canvas';
+    renderer.xr.setReferenceSpaceType('local');
+    try{
+      if(xrSession){
+        renderer.xr.enabled=true;
+        await renderer.xr.setSession(xrSession);
+        xrSession.addEventListener('select',e=>applyQuizRay(QuizUI.rayFromXR(THREE,e,renderer)));
+      }else{
+        renderer.xr.enabled=false;
+        QuizUI.attachMotion(THREE);
+        renderer.domElement.addEventListener('pointerdown',e=>applyQuizRay(QuizUI.rayFromPointer(THREE,e,renderer,camera)));
+      }
+      createAnswerObjects(selectedNumAnswers,true);
+      generateQuestion();
+      createScoreDisplay();
+      gameReady=true;
+      overlay?.remove();
+      animate();
+    }catch(error){
+      renderer.setAnimationLoop(null);renderer.domElement.remove();renderer.dispose();throw error;
+    }
+  }
+
+      function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      function createAnswerObjects(numAnswers, initialCreation) {
+        if (initialCreation) {
+          const radius = 0.8;
+          const angleStart = -Math.PI/4;
+          const angleEnd = Math.PI/4;
+          for (let i = 0; i < numAnswers; i++) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256 * resolutionFactor;
+            canvas.height = 256 * resolutionFactor;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = QuizUI.panelGradient(ctx,canvas);
+            drawRoundedRect(ctx, 0, 0, canvas.width, canvas.height, 20 * resolutionFactor);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = 'Bold ' + (75 * resolutionFactor) + 'px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText("...", canvas.width / 2, canvas.height / 2);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, transparent: true });
+            const geometry = new THREE.PlaneGeometry(0.15, 0.15);
+            const mesh = new THREE.Mesh(geometry, material);
+            const angle = angleStart + (angleEnd - angleStart) * (i / (numAnswers - 1));
+            mesh.position.set(
+              radius * Math.sin(angle),
+              0,
+              -radius * Math.cos(angle)
+            );
+            mesh.lookAt(initialCameraPos);
+            mesh.userData.answer = "";
+            answers.push(mesh);
+            scene.add(mesh);
+          }
+        } else {
+          const wrongSet = new Set();
+          while (wrongSet.size < (selectedNumAnswers - 1)) {
+            const rnd = Math.floor(Math.random() * countries.length);
+            const cand = countries[rnd].capital;
+            if (cand !== correctAnswer) {
+              wrongSet.add(cand);
+            }
+          }
+          const array = [correctAnswer, ...wrongSet];
+          array.sort(() => Math.random() - 0.5);
+          for (let i = 0; i < selectedNumAnswers; i++) {
+            updateAnswerPanel(answers[i], array[i]);
+          }
+          const radius = 0.8;
+          const uniformGap = 0.1;
+          let alphas = [];
+          for (let i = 0; i < selectedNumAnswers; i++) {
+            let panelWidth = answers[i].userData.panelWidth;
+            let alpha = Math.atan((panelWidth / 2) / radius);
+            alphas.push(alpha);
+          }
+          let totalSpan = alphas[0] + alphas[selectedNumAnswers - 1] + uniformGap * (selectedNumAnswers - 1);
+          for (let i = 0; i < selectedNumAnswers - 1; i++) {
+            totalSpan += alphas[i] + alphas[i + 1];
+          }
+          let theta = [];
+          theta[0] = -totalSpan / 2 + alphas[0];
+          for (let i = 0; i < selectedNumAnswers - 1; i++) {
+            theta[i + 1] = theta[i] + alphas[i] + uniformGap + alphas[i + 1];
+          }
+          for (let i = 0; i < selectedNumAnswers; i++) {
+            answers[i].position.set(
+              radius * Math.sin(theta[i]),
+              answers[i].position.y,
+              -radius * Math.cos(theta[i])
+            );
+            answers[i].lookAt(initialCameraPos);
+          }
+        }
+      }
+
+      function updateAnswerPanel(mesh, value) { if(QuizUI.paintCameraAnswer(THREE,mesh,value))return;
+        const tmpCanvas = document.createElement('canvas');
+        const tmpCtx = tmpCanvas.getContext('2d');
+        const fontSize = 75 * resolutionFactor;
+        tmpCtx.font = 'Bold ' + fontSize + 'px Arial';
+        const metrics = tmpCtx.measureText(value);
+        const padding = 40 * resolutionFactor;
+        const canvasWidth = metrics.width + padding;
+        const canvasHeight = fontSize + padding;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = canvasWidth;
+        canvas.height = canvasHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.font = 'Bold ' + fontSize + 'px Arial';
+        ctx.fillStyle = QuizUI.panelGradient(ctx,canvas);
+        drawRoundedRect(ctx, 0, 0, canvas.width, canvas.height, 20 * resolutionFactor);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(value, canvas.width / 2, canvas.height / 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        const scaleFactor = 0.15 / (256 * resolutionFactor);
+        const newWidth = canvas.width * scaleFactor;
+        const newHeight = canvas.height * scaleFactor;
+
+        mesh.material.map = texture;
+        mesh.material.needsUpdate = true;
+        mesh.geometry.dispose();
+        mesh.geometry = new THREE.PlaneGeometry(newWidth, newHeight);
+        mesh.userData.panelWidth = newWidth;
+        mesh.userData.answer = value;
+      }
+
+      function updateQuestionPanel() {
+        const tmpCanvas = document.createElement('canvas');
+        const tmpCtx = tmpCanvas.getContext('2d');
+        const fontSize = 48 * resolutionFactor;
+        tmpCtx.font = 'Bold ' + fontSize + 'px Arial';
+        const metrics = tmpCtx.measureText(questionText);
+        const padding = 40 * resolutionFactor;
+        const canvasWidth = metrics.width + padding;
+        const canvasHeight = 128 * resolutionFactor;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = canvasWidth;
+        canvas.height = canvasHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.font = 'Bold ' + fontSize + 'px Arial';
+        ctx.fillStyle = QuizUI.panelGradient(ctx,canvas);
+        drawRoundedRect(ctx, 0, 0, canvas.width, canvas.height, 20 * resolutionFactor);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(questionText, canvas.width / 2, canvas.height / 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        const scaleX = 0.6 / (512 * resolutionFactor);
+        const scaleY = 0.15 / (128 * resolutionFactor);
+        const newWidth = canvas.width * scaleX;
+        const newHeight = canvas.height * scaleY;
+
+        if (questionMesh) scene.remove(questionMesh);
+        const geometry = new THREE.PlaneGeometry(newWidth, newHeight);
+        const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, transparent: true });
+        questionMesh = new THREE.Mesh(geometry, material);
+        questionMesh.position.set(0, 0.3, -0.8);
+        scene.add(questionMesh);
+      }
+
+      const countries = [
+        { country: "Afganistán", capital: "Kabul" },
+        { country: "Albania", capital: "Tirana" },
+        { country: "Argelia", capital: "Argel" },
+        { country: "Andorra", capital: "Andorra la Vieja" },
+        { country: "Angola", capital: "Luanda" },
+        { country: "Antigua y Barbuda", capital: "Saint John's" },
+        { country: "Argentina", capital: "Buenos Aires" },
+        { country: "Armenia", capital: "Ereván" },
+        { country: "Australia", capital: "Camberra" },
+        { country: "Austria", capital: "Viena" },
+        { country: "Azerbaiyán", capital: "Bakú" },
+        { country: "Bahamas", capital: "Nasáu" },
+        { country: "Baréin", capital: "Manama" },
+        { country: "Bangladés", capital: "Daca" },
+        { country: "Barbados", capital: "Bridgetown" },
+        { country: "Bielorrusia", capital: "Minsk" },
+        { country: "Bélgica", capital: "Bruselas" },
+        { country: "Belice", capital: "Belmopán" },
+        { country: "Benín", capital: "Porto Novo" },
+        { country: "Bután", capital: "Thimphu" },
+        { country: "Bolivia", capital: "Sucre" },
+        { country: "Bosnia y Herzegovina", capital: "Sarajevo" },
+        { country: "Botsuana", capital: "Gaborone" },
+        { country: "Brasil", capital: "Brasilia" },
+        { country: "Brunéi", capital: "Bandar Seri Begawan" },
+        { country: "Bulgaria", capital: "Sofía" },
+        { country: "Burkina Faso", capital: "Uagadugú" },
+        { country: "Burundi", capital: "Gitega" },
+        { country: "Cabo Verde", capital: "Praia" },
+        { country: "Camboya", capital: "Nom Pen" },
+        { country: "Camerún", capital: "Yaundé" },
+        { country: "Canadá", capital: "Ottawa" },
+        { country: "República Centroafricana", capital: "Bangui" },
+        { country: "Chad", capital: "Yamena" },
+        { country: "Chile", capital: "Santiago" },
+        { country: "China", capital: "Pekín" },
+        { country: "Colombia", capital: "Bogotá" },
+        { country: "Comoras", capital: "Moroni" },
+        { country: "Congo (Brazzaville)", capital: "Brazzaville" },
+        { country: "Congo (Kinshasa)", capital: "Kinsasa" },
+        { country: "Costa Rica", capital: "San José" },
+        { country: "Costa de Marfil", capital: "Yamusukro" },
+        { country: "Croacia", capital: "Zagreb" },
+        { country: "Cuba", capital: "La Habana" },
+        { country: "Chipre", capital: "Nicosia" },
+        { country: "República Checa", capital: "Praga" },
+        { country: "Dinamarca", capital: "Copenhague" },
+        { country: "Yibuti", capital: "Yibuti" },
+        { country: "Dominica", capital: "Roseau" },
+        { country: "República Dominicana", capital: "Santo Domingo" },
+        { country: "Ecuador", capital: "Quito" },
+        { country: "Egipto", capital: "El Cairo" },
+        { country: "El Salvador", capital: "San Salvador" },
+        { country: "Guinea Ecuatorial", capital: "Malabo" },
+        { country: "Eritrea", capital: "Asmara" },
+        { country: "Estonia", capital: "Tallin" },
+        { country: "Esuatini", capital: "Mbabane" },
+        { country: "Etiopía", capital: "Adís Abeba" },
+        { country: "Fiyi", capital: "Suva" },
+        { country: "Finlandia", capital: "Helsinki" },
+        { country: "Francia", capital: "París" },
+        { country: "Gabón", capital: "Libreville" },
+        { country: "Gambia", capital: "Banjul" },
+        { country: "Georgia", capital: "Tiflis" },
+        { country: "Alemania", capital: "Berlín" },
+        { country: "Ghana", capital: "Acra" },
+        { country: "Grecia", capital: "Atenas" },
+        { country: "Granada", capital: "Saint George's" },
+        { country: "Guatemala", capital: "Ciudad de Guatemala" },
+        { country: "Guinea", capital: "Conakri" },
+        { country: "Guinea-Bisáu", capital: "Bisáu" },
+        { country: "Guyana", capital: "Georgetown" },
+        { country: "Haití", capital: "Puerto Príncipe" },
+        { country: "Honduras", capital: "Tegucigalpa" },
+        { country: "Hungría", capital: "Budapest" },
+        { country: "Islandia", capital: "Reikiavik" },
+        { country: "India", capital: "Nueva Delhi" },
+        { country: "Indonesia", capital: "Yakarta" },
+        { country: "Irán", capital: "Teherán" },
+        { country: "Irak", capital: "Bagdad" },
+        { country: "Irlanda", capital: "Dublín" },
+        { country: "Israel", capital: "Jerusalén" },
+        { country: "Italia", capital: "Roma" },
+        { country: "Jamaica", capital: "Kingston" },
+        { country: "Japón", capital: "Tokio" },
+        { country: "Jordania", capital: "Amán" },
+        { country: "Kazajistán", capital: "Astaná" },
+        { country: "Kenia", capital: "Nairobi" },
+        { country: "Kiribati", capital: "Tarawa" },
+        { country: "Corea del Norte", capital: "Pyongyang" },
+        { country: "Corea del Sur", capital: "Seúl" },
+        { country: "Kosovo", capital: "Pristina" },
+        { country: "Kuwait", capital: "Kuwait" },
+        { country: "Kirguistán", capital: "Biskek" },
+        { country: "Laos", capital: "Vientián" },
+        { country: "Letonia", capital: "Riga" },
+        { country: "Líbano", capital: "Beirut" },
+        { country: "Lesoto", capital: "Maseru" },
+        { country: "Liberia", capital: "Monrovia" },
+        { country: "Libia", capital: "Trípoli" },
+        { country: "Liechtenstein", capital: "Vaduz" },
+        { country: "Lituania", capital: "Vilna" },
+        { country: "Luxemburgo", capital: "Luxemburgo" },
+        { country: "Madagascar", capital: "Antananarivo" },
+        { country: "Malaui", capital: "Lilongüe" },
+        { country: "Malasia", capital: "Kuala Lumpur" },
+        { country: "Maldivas", capital: "Malé" },
+        { country: "Malí", capital: "Bamako" },
+        { country: "Malta", capital: "La Valeta" },
+        { country: "Islas Marshall", capital: "Majuro" },
+        { country: "Mauritania", capital: "Nuakchot" },
+        { country: "Mauricio", capital: "Port Louis" },
+        { country: "México", capital: "Ciudad de México" },
+        { country: "Micronesia", capital: "Palikir" },
+        { country: "Moldavia", capital: "Chisináu" },
+        { country: "Mónaco", capital: "Mónaco" },
+        { country: "Mongolia", capital: "Ulán Bator" },
+        { country: "Montenegro", capital: "Podgorica" },
+        { country: "Marruecos", capital: "Rabat" },
+        { country: "Mozambique", capital: "Maputo" },
+        { country: "Birmania", capital: "Naipyidó" },
+        { country: "Namibia", capital: "Windhoek" },
+        { country: "Nauru", capital: "Yaren" },
+        { country: "Nepal", capital: "Katmandú" },
+        { country: "Países Bajos", capital: "Ámsterdam" },
+        { country: "Nueva Zelanda", capital: "Wellington" },
+        { country: "Nicaragua", capital: "Managua" },
+        { country: "Níger", capital: "Niamey" },
+        { country: "Nigeria", capital: "Abuya" },
+        { country: "Macedonia del Norte", capital: "Skopie" },
+        { country: "Noruega", capital: "Oslo" },
+        { country: "Omán", capital: "Mascate" },
+        { country: "Pakistán", capital: "Islamabad" },
+        { country: "Palaos", capital: "Ngerulmud" },
+        { country: "Panamá", capital: "Ciudad de Panamá" },
+        { country: "Papúa Nueva Guinea", capital: "Port Moresby" },
+        { country: "Paraguay", capital: "Asunción" },
+        { country: "Perú", capital: "Lima" },
+        { country: "Filipinas", capital: "Manila" },
+        { country: "Polonia", capital: "Varsovia" },
+        { country: "Portugal", capital: "Lisboa" },
+        { country: "Catar", capital: "Doha" },
+        { country: "Rumania", capital: "Bucarest" },
+        { country: "Rusia", capital: "Moscú" },
+        { country: "Ruanda", capital: "Kigali" },
+        { country: "San Cristóbal y Nieves", capital: "Basseterre" },
+        { country: "San Vicente y las Granadinas", capital: "Kingstown" },
+        { country: "Santa Lucía", capital: "Castries" },
+        { country: "Samoa", capital: "Apia" },
+        { country: "San Marino", capital: "San Marino" },
+        { country: "Santo Tomé y Príncipe", capital: "Santo Tomé" },
+        { country: "Senegal", capital: "Dakar" },
+        { country: "Serbia", capital: "Belgrado" },
+        { country: "Seychelles", capital: "Victoria" },
+        { country: "Sierra Leona", capital: "Freetown" },
+        { country: "Singapur", capital: "Singapur" },
+        { country: "Eslovaquia", capital: "Bratislava" },
+        { country: "Eslovenia", capital: "Liubliana" },
+        { country: "Islas Salomón", capital: "Honiara" },
+        { country: "Somalia", capital: "Mogadiscio" },
+        { country: "Sudáfrica", capital: "Pretoria" },
+        { country: "Sudán del Sur", capital: "Yuba" },
+        { country: "Sudán", capital: "Jartum" },
+        { country: "Sri Lanka", capital: "Sri Jayawardenapura" },
+        { country: "Palestina", capital: "Jerusalén Este" },
+        { country: "Estados Unidos", capital: "Washington, D.C." },
+        { country: "Uruguay", capital: "Montevideo" },
+        { country: "Uzbekistán", capital: "Taskent" },
+        { country: "Vanuatu", capital: "Port Vila" },
+        { country: "Ciudad del Vaticano", capital: "Ciudad del Vaticano" },
+        { country: "Venezuela", capital: "Caracas" },
+        { country: "Vietnam", capital: "Hanói" },
+        { country: "Yemen", capital: "Saná" },
+        { country: "Zambia", capital: "Lusaka" },
+        { country: "Zimbabue", capital: "Harare" }
+      ];
+      function generateQuestion() {
+        const rnd = Math.floor(Math.random() * countries.length);
+        const item = countries[rnd];
+        correctAnswer = item.capital;
+        questionText = `¿Cuál es la capital de ${item.country}?`;
+        updateQuestionPanel();
+        createAnswerObjects(selectedNumAnswers, false);
+        beepPlayed = false;
+        currentQuestionStartTime = performance.now();
+      }
+
+      function createScoreDisplay() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256 * resolutionFactor;
+        canvas.height = 128 * resolutionFactor;
+        scoreMesh = createCanvasPlane(canvas, canvas.getContext('2d'), 0.6, 0.3);
+        scoreMesh.position.set(0, -0.2, -0.82);
+        scene.add(scoreMesh);
+      }
+      function updateScoreDisplay() {
+        if (!scoreMesh) return;
+        const { canvas, ctx, texture } = scoreMesh.userData;
+        const mark=correctCount+":"+wrongCount;if(canvas._lastMark===mark)return;canvas._lastMark=mark;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);ctx.fillStyle=QuizUI.panelGradient(ctx,canvas);drawRoundedRect(ctx,8,8,canvas.width-16,canvas.height-16,40);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = 'Bold ' + (24 * resolutionFactor) + 'px Arial';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`Aciertos: ${correctCount} | Fallos: ${wrongCount}`, canvas.width / 2, canvas.height / 2, canvas.width*.88);
+        texture.needsUpdate = true;
+      }
+      function startCountdown() {
+        gameStartTime = performance.now();
+        const canvas = document.createElement('canvas');
+        canvas.width = 256 * resolutionFactor;
+        canvas.height = 128 * resolutionFactor;
+        countdownMesh = createCanvasPlane(canvas, canvas.getContext('2d'), 0.6, 0.3);
+        countdownMesh.position.set(0, 0.50, -0.82);
+        scene.add(countdownMesh);
+      }
+      function updateCountdown() {
+        if (!countdownMesh) return;
+        const { canvas, ctx, texture } = countdownMesh.userData;
+        const elapsed = (performance.now() - gameStartTime) / 1000;
+        const remaining = Math.max(0, gameDuration - elapsed);
+        const seconds = Math.floor(remaining);
+        if(canvas._lastSecond===seconds)return remaining; canvas._lastSecond=seconds;
+          ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle=QuizUI.panelGradient(ctx,canvas); drawRoundedRect(ctx,8,8,canvas.width-16,canvas.height-16,40);
+        ctx.fillStyle = (remaining <= 10) ? "#ff9caa" : "#FFFFFF";
+        ctx.font = 'Bold ' + (64 * resolutionFactor) + 'px Arial';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(seconds < 10 ? "00:0" + seconds : "00:" + seconds, canvas.width / 2, canvas.height / 2);
+        texture.needsUpdate = true;
+        if (remaining <= 10 && !beepPlayed) {
+          const beepSound = document.getElementById('beepSound');
+          beepSound.currentTime = 0;
+          beepSound.play().catch(e => {});
+          beepPlayed = true;
+        }
+        return remaining;
+      }
+
+      function createSparksEffect(pos) {
+        if (!sparkTexture) {
+          const size = 128;
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          const ctx = c.getContext('2d');
+          const grd = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+          grd.addColorStop(0, 'rgba(255,255,255,1)');
+          grd.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = grd;
+          ctx.fillRect(0, 0, size, size);
+          sparkTexture = new THREE.CanvasTexture(c);
+          sparkTexture.minFilter = THREE.LinearFilter;
+        }
+        const count = 100;
+        const positions = new Float32Array(count * 3);
+        const velocities = [];
+        for (let i = 0; i < count; i++) {
+          positions[i*3+0] = pos.x;
+          positions[i*3+1] = pos.y;
+          positions[i*3+2] = pos.z;
+          velocities.push(new THREE.Vector3(
+            (Math.random()-0.5)*0.5,
+            (Math.random()-0.5)*0.5,
+            (Math.random()-0.5)*0.5
+          ));
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const mat = new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 0.02,
+          map: sparkTexture,
+          transparent: true,
+          opacity: 1.0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          alphaTest: 0.5,
+        });
+        const points = new THREE.Points(geo, mat);
+        scene.add(points);
+        sparksSystems.push({
+          points,
+          velocities,
+          startTime: performance.now(),
+          lastUpdate: performance.now()
+        });
+      }
+
+      function animate() {
+        renderer.setAnimationLoop(render);
+      }
+      function render(timestamp, xrFrame) {
+        if(QuizUI.currentMode()==='camera'){QuizUI.orient(camera);QuizUI.layoutCamera(camera,answers,null,{question:questionMesh,image:null,timer:countdownMesh,score:scoreMesh,rank:leaderboardMesh,restart:restartButtonMesh,exit:exitButtonMesh});}
+          renderer.render(scene, camera);
+        answers.forEach((mesh, index) => {
+          if (mesh.userData.baseY === undefined) {
+            mesh.userData.baseY = mesh.position.y;
+          }
+          mesh.position.y = mesh.userData.baseY + (QuizUI.currentMode()==="camera"?0:0.02) * Math.sin(timestamp * 0.005 + index);
+        });
+        if (gameReady && !countdownStarted) {
+          startCountdown();
+          QuizUI.beginGameAudio(); const timerSound = document.getElementById('timerSound');
+          timerSound.loop = false;
+          timerSound.play().catch(e => {});
+          countdownStarted = true;
+        }
+        if (!gameOver) {
+          const remaining = updateCountdown();
+          updateScoreDisplay();
+          if (remaining <= 0) {
+            endGame();
+          }
+        }
+        const session = renderer.xr.getSession();
+        let interactionPoints = [];
+        if (session && xrFrame) {
+          for (const inputSource of session.inputSources) {
+            if (inputSource.hand) {
+              const indexTip = inputSource.hand.get('index-finger-tip');
+              if (indexTip) {
+                const jointPose = xrFrame.getJointPose(indexTip, renderer.xr.getReferenceSpace());
+                if (jointPose) {
+                  interactionPoints.push(new THREE.Vector3(
+                    jointPose.transform.position.x,
+                    jointPose.transform.position.y,
+                    jointPose.transform.position.z
+                  ));
+                }
+              }
+            }
+          }
+        }
+        if (session && interactionPoints.length === 0) {
+          let camPos = new THREE.Vector3();
+          camera.getWorldPosition(camPos);
+          interactionPoints.push(camPos);
+        }
+        if (!gameOver) {
+          for (let panel of answers) {
+            const panelPos = new THREE.Vector3();
+            panel.getWorldPosition(panelPos);
+            for (const pt of interactionPoints) {
+              const dist = panelPos.distanceTo(pt);
+              if (dist < collisionThreshold && !hasCollided) {
+                hasCollided = true;
+                if (panel.userData.answer === correctAnswer) {
+                  let responseTime = performance.now() - currentQuestionStartTime;
+                  correctResponseTimes.push(responseTime);
+                  correctCount++;
+                  playSound('successSound');
+                  createSparksEffect(panel.position);
+                  if (questionMesh) questionMesh.visible = false;
+                  answers.forEach(a => a.visible = false);
+                  setTimeout(() => {
+                    if (!gameOver) {
+                      generateQuestion();
+                      if (questionMesh) questionMesh.visible = true;
+                      answers.forEach(a => a.visible = true);
+                    }
+                    hasCollided = false;
+                  }, 1000);
+                } else {
+                  wrongCount++;
+                  playSound('errorSound');
+                  answers.forEach(a => a.material.color.set(0xff0000));
+                  setTimeout(() => {
+                    answers.forEach(a => a.material.color.set(0xffffff));
+                    hasCollided = false;
+                  }, 500);
+                }
+                break;
+              }
+            }
+          }
+        } else {
+          // En estado final, detectar colisiones con el botón Reiniciar y Salir
+          if (restartButtonMesh || exitButtonMesh) {
+            let finalButtons = [];
+            if (restartButtonMesh) finalButtons.push(restartButtonMesh);
+            if (exitButtonMesh) finalButtons.push(exitButtonMesh);
+
+            for (const btn of finalButtons) {
+              if (!btn.visible) continue;
+              const btnPos = new THREE.Vector3();
+              btn.getWorldPosition(btnPos);
+              for (const pt of interactionPoints) {
+                if (btnPos.distanceTo(pt) < collisionThreshold && !hasCollided) {
+                  hasCollided = true;
+
+                  // REINICIAR
+                  if (btn === restartButtonMesh) {
+                    playSound('successSound');
+                    createSparksEffect(btn.position);
+                    btn.visible = false;
+                    setTimeout(() => {
+                      restartGame();
+                      hasCollided = false;
+                    }, 1000);
+
+                  // SALIR => recarga la página
+                  } else if (btn === exitButtonMesh) {
+                    playSound('successSound');
+                    createSparksEffect(btn.position);
+                    btn.visible = false;
+                    setTimeout(() => {
+                      location.reload();
+                      hasCollided = false;
+                    }, 2000);
+                  }
+                  return;
+                }
+              }
+            }
+          }
+        }
+        const now = performance.now();
+        for (let i = sparksSystems.length - 1; i >= 0; i--) {
+          const sys = sparksSystems[i];
+          const dt = (now - sys.lastUpdate) / 1000;
+          sys.lastUpdate = now;
+          const posArray = sys.points.geometry.attributes.position.array;
+          for (let j = 0; j < sys.velocities.length; j++) {
+            posArray[j * 3 + 0] += sys.velocities[j].x * dt;
+            posArray[j * 3 + 1] += sys.velocities[j].y * dt;
+            posArray[j * 3 + 2] += sys.velocities[j].z * dt;
+          }
+          sys.points.geometry.attributes.position.needsUpdate = true;
+          let life = now - sys.startTime;
+          if (life > 1700) {
+            let fadeTime = life - 1700;
+            let fadeFactor = Math.max(0, 1 - (fadeTime / 300));
+            sys.points.material.opacity = fadeFactor;
+          }
+          if (life > 2000) {
+            scene.remove(sys.points);
+            sparksSystems.splice(i, 1);
+          }
+        }
+      }
+
+      function restartGame() {
+        if (leaderboardMesh) scene.remove(leaderboardMesh);
+        if (restartButtonMesh) scene.remove(restartButtonMesh);
+        if (exitButtonMesh) scene.remove(exitButtonMesh);
+        leaderboardMesh = null;
+        restartButtonMesh = null;
+        exitButtonMesh = null;
+
+        leaderboardResults = [];
+        playerPosition = null;
+        if (questionMesh) {
+          scene.remove(questionMesh);
+          questionMesh = null;
+        }
+        correctCount = 0;
+        wrongCount = 0;
+        gameOver = false;
+        answers.forEach(a => scene.remove(a));
+        answers = [];
+        createAnswerObjects(selectedNumAnswers, true);
+        generateQuestion();
+        countdownStarted = false;
+        gameReady = true;
+        createScoreDisplay();
+        QuizUI.beginGameAudio(); const timerSound = document.getElementById('timerSound');
+        timerSound.currentTime = 0;
+        timerSound.loop = false;
+        timerSound.play().catch(e => {});
+      }
+
+      // Se crea el leaderboard y también un botón "Salir" a la derecha
+      function createLeaderboardMesh() {
+        if (leaderboardMesh) scene.remove(leaderboardMesh);
+        if (restartButtonMesh) scene.remove(restartButtonMesh);
+        if (exitButtonMesh) scene.remove(exitButtonMesh);
+
+        leaderboardMesh = null;
+        restartButtonMesh = null;
+        exitButtonMesh = null;
+
+        const dummyCanvas = document.createElement('canvas');
+        dummyCanvas.width = 512;
+        dummyCanvas.height = 512;
+        const ctx = dummyCanvas.getContext('2d');
+        const lbTexture = new THREE.CanvasTexture(dummyCanvas);
+        lbTexture.minFilter = THREE.LinearFilter;
+        lbTexture.magFilter = THREE.LinearFilter;
+        const planeWidth = 1.2;
+        const planeHeight = 1.0;
+        const lbGeometry = new THREE.PlaneGeometry(planeWidth, planeHeight);
+        const lbMaterial = new THREE.MeshBasicMaterial({ map: lbTexture, transparent: true });
+        leaderboardMesh = new THREE.Mesh(lbGeometry, lbMaterial);
+        leaderboardMesh.userData = { canvas: dummyCanvas, ctx, texture: lbTexture, planeWidth, planeHeight };
+        leaderboardMesh.position.set(0, 0, -1.2);
+        scene.add(leaderboardMesh);
+
+        // Botón "Reiniciar" a la izquierda
+        restartButtonMesh = createButton("Reiniciar");
+        restartButtonMesh.position.set(-planeWidth / 2 - 0.1, 0, -1.1);
+        scene.add(restartButtonMesh);
+
+        // NUEVO: Botón "Salir" a la derecha
+        exitButtonMesh = createButton("Salir");
+        exitButtonMesh.position.set(planeWidth / 2 + 0.1, 0, -1.1);
+        scene.add(exitButtonMesh);
+      }
+
+      // Dibujar la tabla de clasificación
+      function drawLeaderboardSegment() {
+        if (!leaderboardMesh) return;
+        const { canvas, ctx, texture, planeWidth } = leaderboardMesh.userData;
+        const headerHeight = 40 * resolutionFactor;
+        const rowHeight = 30 * resolutionFactor;
+        const total = leaderboardResults.length;
+        const displayCount = Math.min(10, total);
+        let playerIndex;
+        if (playerPosition !== null) {
+          playerIndex = playerPosition - 1;
+        } else {
+          playerIndex = Math.floor(displayCount / 2);
+        }
+        let startIndex = Math.max(0, playerIndex - Math.floor(displayCount / 2));
+        if (startIndex + displayCount > total) {
+          startIndex = total - displayCount;
+          if (startIndex < 0) startIndex = 0;
+        }
+        const displayResults = leaderboardResults.slice(startIndex, startIndex + displayCount);
+        const canvasWidth = 512 * resolutionFactor;
+        const canvasHeight = headerHeight + rowHeight * displayCount;
+        canvas.width = canvasWidth;
+        canvas.height = canvasHeight;
+        ctx.fillStyle = "rgba(0,0,0,0.7)";
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = 'Bold ' + (28 * resolutionFactor) + 'px Arial';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`Clasificación local`, canvasWidth / 2, headerHeight / 2);
+        // Cabecera
+        const xPosPos   = 0.10 * canvasWidth;
+        const xPosName  = 0.40 * canvasWidth;
+        const xPosScore = 0.75 * canvasWidth;
+        let yPos = headerHeight;
+        ctx.font = 'Bold ' + (24 * resolutionFactor) + 'px Arial';
+        ctx.textAlign = "left";
+        ctx.fillText("Pos", xPosPos, yPos);
+        ctx.fillText("Jugador", xPosName, yPos);
+        ctx.fillText("Puntos", xPosScore, yPos);
+        yPos += rowHeight;
+        for (let i = 0; i < displayResults.length; i++) {
+          const data = displayResults[i];
+          const globalRank = startIndex + i + 1;
+          if (playerPosition !== null && globalRank === playerPosition) {
+            ctx.fillStyle = "green";
+            ctx.fillRect(0, yPos - rowHeight * 0.6, canvasWidth, rowHeight);
+            ctx.fillStyle = "#FFFFFF";
+          } else {
+            ctx.fillStyle = "#FFFFFF";
+          }
+          ctx.fillText(String(globalRank), xPosPos, yPos);
+          ctx.fillText(data.name, xPosName, yPos);
+          ctx.fillText(String(data.score), xPosScore, yPos);
+          yPos += rowHeight;
+        }
+        if (playerPosition !== null) {
+          ctx.textAlign = "center";
+          ctx.fillText(`Tu posición: ${playerPosition}`, canvasWidth / 2, yPos + rowHeight);
+        }
+        texture.needsUpdate = true;
+        const planeHeightNew = planeWidth * (canvasHeight / canvasWidth);
+        leaderboardMesh.geometry.dispose();
+        leaderboardMesh.geometry = new THREE.PlaneGeometry(planeWidth, planeHeightNew);
+        leaderboardMesh.position.set(0, 0, -1.2);
+      }
+
+      async function endGame() {
+        gameOver = true;
+        if (questionMesh) scene.remove(questionMesh);
+        if (countdownMesh) scene.remove(countdownMesh);
+        if (scoreMesh) scene.remove(scoreMesh);
+        answers.forEach(panel => scene.remove(panel));
+        let avgTime = 0;
+        if (correctResponseTimes.length > 0) {
+          let sumTimes = correctResponseTimes.reduce((acc, t) => acc + t, 0);
+          avgTime = sumTimes / correctResponseTimes.length / 1000;
+        }
+        const rawScore = (correctCount - wrongCount) - avgTime;
+        const finalScore = parseFloat(rawScore.toFixed(3));
+        const collectionName = `Capleaderboard_${selectedNumAnswers}`;
+        let docsFound = await getDocs(
+          query(
+            collection(db, collectionName),
+            where("name", "==", playerName),
+            limit(1)
+          )
+        );
+        if(!docsFound.empty) {
+          const docToUpdate = docsFound.docs[0];
+          await updateDoc(doc(db, collectionName, docToUpdate.id), {
+            score: finalScore,
+            timestamp: serverTimestamp()
+          });
+        } else {
+          await addDoc(collection(db, collectionName), {
+            name: playerName,
+            score: finalScore,
+            timestamp: serverTimestamp()
+          });
+        }
+        let qLeaderboard = query(
+          collection(db, collectionName),
+          orderBy("score", "desc")
+        );
+        let querySnapshot;
+        try {
+          querySnapshot = await getDocs(qLeaderboard);
+        } catch(err) {
+          console.error("Error consultando leaderboard:", err);
+          return;
+        }
+        leaderboardResults = [];
+        let idx = 0;
+        querySnapshot.forEach(docSnap=>{
+          let data = docSnap.data();
+          leaderboardResults.push({ ...data, _index: idx });
+          idx++;
+        });
+        // Determinar la posición del jugador
+        let pIndex = leaderboardResults.findIndex(r => r.name === playerName && r.score === finalScore);
+        playerPosition = (pIndex >= 0) ? (pIndex + 1) : null;
+        createLeaderboardMesh();
+        drawLeaderboardSegment();
+      }
+
+      /***** 4) Funciones para el modo HTML (no AR) *****/
+      function initHTML() {
+        const gameContainer = document.createElement('div');
+        gameContainer.id = 'gameContainer';
+        document.body.appendChild(gameContainer);
+
+        const questionDiv = document.createElement('div');
+        questionDiv.id = 'question';
+        questionDiv.style.fontSize = '32px';
+        gameContainer.appendChild(questionDiv);
+
+        const answersDiv = document.createElement('div');
+        answersDiv.id = 'answers';
+        answersDiv.style.display = 'flex';
+        answersDiv.style.flexWrap = 'wrap';
+        answersDiv.style.gap = '10px';
+        gameContainer.appendChild(answersDiv);
+
+        const countdownDiv = document.createElement('div');
+        countdownDiv.id = 'countdown';
+        countdownDiv.style.fontSize = '24px';
+        gameContainer.appendChild(countdownDiv);
+
+        const scoreDiv = document.createElement('div');
+        scoreDiv.id = 'score';
+        scoreDiv.style.fontSize = '24px';
+        gameContainer.appendChild(scoreDiv);
+
+        const leaderboardDiv = document.createElement('div');
+        leaderboardDiv.id = 'leaderboard';
+        leaderboardDiv.style.maxWidth = "auto";
+        leaderboardDiv.style.maxHeight = "120px";
+        leaderboardDiv.style.overflowY = "auto";
+        leaderboardDiv.style.backgroundColor = "#fff";
+        leaderboardDiv.style.color = "#000";
+        leaderboardDiv.style.fontSize = "12px";
+        leaderboardDiv.style.border = "1px solid #000";
+        leaderboardDiv.style.borderRadius = "6px";
+        leaderboardDiv.style.padding = "4px";
+        gameContainer.appendChild(leaderboardDiv);
+
+        startHTMLGame();
+      }
+
+      let htmlCountdownInterval;
+      function startHTMLGame() {
+        correctCount = 0;
+        wrongCount = 0;
+        gameOver = false;
+        correctResponseTimes = [];
+        gameStartTime = performance.now();
+        startHTMLCountdown();
+        QuizUI.beginGameAudio(); const timerSound = document.getElementById('timerSound');
+        timerSound.loop = false;
+        timerSound.play().catch(e => {});
+        nextHTMLQuestion();
+        updateHTMLScore();
+      }
+
+      function nextHTMLQuestion() {
+        generateHTMLQuestion();
+        updateHTMLQuestion();
+        createHTMLAnswerButtons();
+      }
+
+      function generateHTMLQuestion() {
+        const rnd = Math.floor(Math.random() * countries.length);
+        const item = countries[rnd];
+        correctAnswer = item.capital;
+        questionText = `¿Cuál es la capital de ${item.country}?`;
+        currentQuestionStartTime = performance.now();
+      }
+
+      function updateHTMLQuestion() {
+        const questionDiv = document.getElementById('question');
+        questionDiv.innerText = questionText;
+      }
+
+      function createHTMLAnswerButtons() {
+        const answersDiv = document.getElementById('answers'); answersDiv.dataset.count=String(selectedNumAnswers);
+        answersDiv.innerHTML = '';
+        const wrongSet = new Set();
+        while(wrongSet.size < (selectedNumAnswers - 1)) {
+          const rnd = Math.floor(Math.random() * countries.length);
+          const cand = countries[rnd].capital;
+          if(cand !== correctAnswer) {
+            wrongSet.add(cand);
+          }
+        }
+        const array = [correctAnswer, ...wrongSet];
+        array.sort(() => Math.random() - 0.5);
+        array.forEach(ans => {
+          const btn = document.createElement('button');
+          btn.innerText = ans;
+          btn.style.fontSize = '24px';
+          btn.style.padding = '10px 20px';
+          btn.onclick = () => handleHTMLAnswer(ans, btn);
+          answersDiv.appendChild(btn);
+        });
+      }
+
+      function handleHTMLAnswer(selected, btn) {
+        if(gameOver) return;
+        if(selected === correctAnswer) {
+          btn.style.backgroundColor = "lightgreen";
+          let responseTime = performance.now() - currentQuestionStartTime;
+          correctResponseTimes.push(responseTime);
+          correctCount++;
+          updateHTMLScore();
+          const successSound = document.getElementById('successSound');
+          const clone = successSound.cloneNode();
+          clone.play().catch(e => {});
+          setTimeout(() => {
+            btn.style.backgroundColor = "";
+            if(!gameOver)nextHTMLQuestion();
+          }, 1000);
+        } else {
+          btn.style.backgroundColor = "red";
+          wrongCount++;
+          updateHTMLScore();
+          const errorSound = document.getElementById('errorSound');
+          const clone = errorSound.cloneNode();
+          clone.play().catch(e => {});
+          setTimeout(() => {
+            btn.style.backgroundColor = "";
+          if(!gameOver)document.querySelectorAll("#answers button").forEach(b=>b.disabled=false);
+          }, 500);
+        }
+      }
+
+      function startHTMLCountdown() {
+        if(htmlCountdownInterval) clearInterval(htmlCountdownInterval);
+        htmlCountdownInterval = setInterval(()=>{
+          const elapsed = (performance.now() - gameStartTime)/1000;
+          const remaining = Math.max(0, gameDuration - elapsed);
+          document.getElementById('countdown').innerText = `Tiempo: ${Math.floor(remaining)}`;
+          if(remaining <= 0) {
+            clearInterval(htmlCountdownInterval);
+            endHTMLGame();
+          }
+        }, 1000);
+      }
+
+      function updateHTMLScore() {
+        document.getElementById('score').innerText = `Aciertos: ${correctCount} | Fallos: ${wrongCount}`;
+      }
+
+      async function endHTMLGame() {
+        gameOver = true;
+        let avgTime = 0;
+        if(correctResponseTimes.length > 0) {
+          let sum = correctResponseTimes.reduce((acc, t) => acc + t, 0);
+          avgTime = sum / correctResponseTimes.length / 1000;
+        }
+        const rawScore = (correctCount - wrongCount) - avgTime;
+        const finalScore = parseFloat(rawScore.toFixed(3));
+        const collectionName = `Capleaderboard_${selectedNumAnswers}`;
+        let docsFound = await getDocs(
+          query(
+            collection(db, collectionName),
+            where("name", "==", playerName),
+            limit(1)
+          )
+        );
+        if(!docsFound.empty) {
+          const docToUpdate = docsFound.docs[0];
+          await updateDoc(doc(db, collectionName, docToUpdate.id), {
+            score: finalScore,
+            timestamp: serverTimestamp()
+          });
+        } else {
+          await addDoc(collection(db, collectionName), {
+            name: playerName,
+            score: finalScore,
+            timestamp: serverTimestamp()
+          });
+        }
+        let qLeaderboard = query(
+          collection(db, collectionName),
+          orderBy("score", "desc")
+        );
+        let querySnapshot;
+        try {
+          querySnapshot = await getDocs(qLeaderboard);
+        } catch(err) {
+          console.error("Error consultando leaderboard:", err);
+          return;
+        }
+        let results = [];
+        let idx = 0;
+        querySnapshot.forEach(docSnap=>{
+          let data = docSnap.data();
+          results.push({ ...data, _index: idx });
+          idx++;
+        });
+        displayHTMLLeaderboard(results, finalScore);
+        const gameContainer = document.getElementById('gameContainer');
+        const restartBtn = document.createElement('button');
+        restartBtn.innerText = "Reiniciar";
+        restartBtn.style.fontSize = '24px';
+        restartBtn.style.padding = '10px 20px';
+        restartBtn.onclick = ()=>{
+          restartBtn.remove();
+          document.getElementById('leaderboard').innerHTML = '';
+          document.getElementById('question').innerText = '';
+          document.getElementById('answers').innerHTML = '';
+          startHTMLGame();
+        };
+        gameContainer.appendChild(restartBtn);
+      }
+
+      function displayHTMLLeaderboard(leaderboardResults, finalScore) {
+        const leaderboardDiv = document.getElementById('leaderboard');
+        leaderboardDiv.innerHTML = '';
+        const table = document.createElement('table');
+        table.style.width = '100px';
+        const headerRow = document.createElement('tr');
+        ['Pos', 'Jugador', 'Puntos'].forEach(header => {
+          const th = document.createElement('th');
+          th.innerText = header;
+          headerRow.appendChild(th);
+        });
+        table.appendChild(headerRow);
+        leaderboardResults.forEach((data, index) => {
+          const row = document.createElement('tr');
+          if (data.name === playerName && data.score === finalScore) {
+            row.style.backgroundColor = 'green';
+            row.style.color = '#fff';
+          }
+          const posCell = document.createElement('td');
+          posCell.innerText = index + 1;
+          const nameCell = document.createElement('td');
+          nameCell.innerText = data.name;
+          const scoreCell = document.createElement('td');
+          scoreCell.innerText = data.score;
+          row.appendChild(posCell);
+          row.appendChild(nameCell);
+          row.appendChild(scoreCell);
+          table.appendChild(row);
+        });
+        leaderboardDiv.appendChild(table);
+      }
+
+      /***** 5) Inicio: Comprobación de soporte AR y elección de modo *****/
+      function mountQuiz(){ QuizUI.mount({"slug": "capitals", "title": "AR Capitales", "kicker": "Geografía · Mundo", "description": "Viaja por el mundo, descubre sus países y capitales y demuestra cuánto sabes del mapa.", "accent": "#77f0d0", "accent2": "#37cbb8", "panel1": "#185e5c", "panel2": "#0a3038", "cover": "https://rafgim2.github.io/ARSchoolQuiz/art/capitals.webp"},{preview:updateLeaderboardPreview, normal:settings=>{selectedNumAnswers=settings.selected;playerName=settings.alias;initHTML()}, spatial:(settings,xrSession)=>{selectedNumAnswers=settings.selected;playerName=settings.alias;return init(xrSession)}}).catch(console.error); }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountQuiz,{once:true});else mountQuiz();
+</script>
+  </body>
+</html>
